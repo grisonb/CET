@@ -3,33 +3,63 @@
 <head>
   <meta charset="UTF-8">
   <title>Calcul CET</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#C0571B">
+  <meta name="apple-mobile-web-app-title" content="CET">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <style>
     /* ===== Layout global ===== */
+    * { box-sizing: border-box; }
+
     body {
       font-family: Arial, sans-serif;
       margin: 0;
       padding: 0;
-      line-height: 1.4;
+      line-height: 1.3;
     }
 
     .page {
-      max-width: 1100px;
-      margin: 20px auto;
-      padding: 0 16px;
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 8px 14px 4px;
     }
 
     h1 {
-      font-size: 2rem;
+      font-size: 1.45rem;
       text-align: center;
-      margin-bottom: 10px;
+      margin: 2px 0 6px;
+    }
+
+    h2 {
+      font-size: 1.1rem;
+      margin: 0 0 8px;
+    }
+
+    #quickSummary {
+      margin: 0 0 8px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      background: #e8f3ff;
+      border: 1px solid #c5d8f5;
+      font-weight: 600;
+      font-size: 1.15rem;
+      text-align: center;
+    }
+
+    /* ===== 3 colonnes ===== */
+    .colonnes {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      align-items: start;
     }
 
     .bloc {
       border: 1px solid #e0e0e0;
-      padding: 12px 18px;
-      margin-bottom: 15px;
+      padding: 8px 12px;
       border-radius: 8px;
       background: #fafafa;
     }
@@ -39,31 +69,62 @@
       background: #e8f3ff;
     }
 
-    .row {
-      margin-bottom: 15px;
-    }
-
-    label {
-      display: block;
+    /* Une ligne = libellé à gauche, case(s) à droite */
+    .ligne {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 6px;
       font-weight: 600;
-      margin-top: 14px;
+      font-size: 0.95rem;
     }
 
-    input[type="number"] {
-      display: block;
+    .ligne > span:first-child {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .groupe {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+
+    input.nombre {
       width: 110px;
-      padding: 6px;
-      margin-top: 6px;
+      height: 40px;
+      padding: 4px 8px;
       font-size: 1rem;
       letter-spacing: 1px;
       border-radius: 4px;
       border: 1px solid #ccc;
+      flex: 0 0 auto;
+    }
+
+    .groupe input.nombre {
+      width: 92px;
+    }
+
+    input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin: 0;
+      flex: 0 0 auto;
+    }
+
+    .cet-libelle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
     }
 
     select {
-      margin-left: 8px;
+      height: 40px;
       padding: 4px;
-      font-size: 0.9rem;
+      font-size: 0.95rem;
       border-radius: 4px;
       border: 1px solid #ccc;
     }
@@ -71,16 +132,28 @@
     .resultat input {
       background: #eee;
       font-weight: bold;
-      width: 130px;
+    }
+
+    /* Saisie invalide (lettres, deux séparateurs…) */
+    input.saisie-invalide {
+      border: 2px solid #c62828;
+      background: #fdecea;
     }
 
     button {
-      margin-top: 18px;
-      padding: 10px 14px;
+      height: 40px;
+      padding: 0 14px;
       font-size: 1rem;
       cursor: pointer;
       border-radius: 4px;
       border: 1px solid #ccc;
+    }
+
+    .boutons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
     }
 
     .btn-primary {
@@ -108,38 +181,31 @@
 
     /* ===== Barre seuil annuel ===== */
     .graph1607-container {
-      margin-top: 14px;
+      margin: 2px 0 12px;
     }
 
     .graph1607-label-row {
       position: relative;
-      margin-bottom: 4px;
       height: 18px;
+      margin-bottom: 3px;
+      font-weight: 600;
+      font-size: 0.9rem;
     }
 
-    .graph1607-label-main {
+    .graph1607-label-row div {
       position: absolute;
+      top: 0;
       left: 0;
-      right: 0;
-      text-align: center;
-      font-weight: 600;
-    }
-
-    .graph1607-label-sup {
-      position: absolute;
-      right: 0;
-      font-weight: 600;
+      white-space: nowrap;
     }
 
     .graph1607-bar-bg {
       position: relative;
       width: 100%;
-      max-width: 500px;
       height: 20px;
       background: #ddd;
       border-radius: 10px;
       overflow: hidden;
-      margin: 0 auto;
       display: flex;
     }
 
@@ -156,21 +222,11 @@
     }
 
     #resume {
-      margin-top: 14px;
-      font-size: 0.9rem;
+      margin-top: 8px;
+      font-size: 0.85rem;
       border-top: 1px solid #ddd;
-      padding-top: 8px;
-      line-height: 1.6;
-    }
-
-    #quickSummary {
-      margin: 10px 0;
-      padding: 8px 12px;
-      border-radius: 6px;
-      background: #e8f3ff;
-      border: 1px solid #c5d8f5;
-      font-weight: 600;
-      font-size: 1.45rem;
+      padding-top: 6px;
+      line-height: 1.35;
     }
 
     .epargne-ok {
@@ -229,37 +285,53 @@
       background: #43a047;
     }
 
-    /* ===== Zone PDF : même ligne / wrap auto ===== */
+    /* ===== Zone PDF ===== */
     .pdf-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
-      margin-top: 28px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #ddd;
+    }
+
+    .pdf-actions input[type="file"] {
+      max-width: 100%;
+      font-size: 0.9rem;
+    }
+
+    #version {
+      text-align: center;
+      color: #777;
+      font-size: 0.8rem;
+      margin: 6px 0 0;
+    }
+
+    /* ===== Écrans étroits (iPad vertical, smartphone) : une colonne ===== */
+    @media (max-width: 899px) {
+      .colonnes {
+        grid-template-columns: minmax(0, 1fr);
+      }
     }
 
     /* ===== Smartphone ===== */
     @media (max-width: 600px) {
       .page {
-        margin: 10px auto;
-        padding: 0 8px;
-        font-size: 0.95rem;
+        padding: 6px 8px;
       }
 
       h1 {
-        font-size: 1.4rem;
+        font-size: 1.25rem;
       }
 
-      button {
+      .boutons button,
+      .pdf-actions button {
         width: 100%;
       }
 
       #quickSummary {
-        font-size: 1.1rem;
-      }
-
-      .graph1607-bar-bg {
-        max-width: 100%;
+        font-size: 1rem;
       }
     }
   </style>
@@ -271,60 +343,131 @@
 
     <div id="quickSummary">Synthèse jours épargnables : en attente de calcul.</div>
 
-    <!-- ===== Données ===== -->
-    <div class="row">
+    <div class="colonnes">
+
+      <!-- ===== Colonne gauche : données ===== -->
       <div class="bloc bloc-agent">
         <h2>Données de l'agent</h2>
 
         <!-- ===== CET historique / pérenne ===== -->
-        <div style="margin-top:8px;">
-          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-            <input type="checkbox" id="cetHistoriqueChk" style="transform:scale(1.15);">
-            <div style="font-weight:600;">CET "historique" de</div>
-            <input type="number" id="cetHistoriqueJours" step="0.01" min="0" style="margin-top:0;">
-            <div style="font-weight:600;">jour(s)</div>
-          </div>
-
-          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:10px;">
-            <input type="checkbox" id="cetPerenneChk" style="transform:scale(1.15);">
-            <div style="font-weight:600;">CET "pérenne" de</div>
-            <input type="number" id="cetPerenneJours" step="0.01" min="0" style="margin-top:0;">
-            <div style="font-weight:600;">jour(s)</div>
-          </div>
+        <div class="ligne">
+          <label class="cet-libelle">
+            <input type="checkbox" id="cetHistoriqueChk">
+            <span>CET "historique" de</span>
+          </label>
+          <span class="groupe">
+            <input type="text" inputmode="decimal" autocomplete="off" class="nombre saisie" id="cetHistoriqueJours">
+            <span>jour(s)</span>
+          </span>
         </div>
 
-        <label>
-          Heures effectuées dans l'année :
-          <div style="display:flex; align-items:center; gap:8px; margin-top:6px;">
-            <input type="number" id="heures" step="0.1" min="0">
+        <div class="ligne">
+          <label class="cet-libelle">
+            <input type="checkbox" id="cetPerenneChk">
+            <span>CET "pérenne" de</span>
+          </label>
+          <span class="groupe">
+            <input type="text" inputmode="decimal" autocomplete="off" class="nombre saisie" id="cetPerenneJours">
+            <span>jour(s)</span>
+          </span>
+        </div>
+
+        <div class="ligne">
+          <span>Heures effectuées dans l'année :</span>
+          <span class="groupe">
+            <input type="text" inputmode="decimal" autocomplete="off" class="nombre saisie" id="heures">
             <select id="annee" onchange="majLibelleCR()"></select>
-          </div>
-        </label>
+          </span>
+        </div>
 
-        <label>
-          Heures dues dans l'année :
-          <div style="display:flex; align-items:center; gap:8px; margin-top:6px;">
-            <input type="number" id="heuresDues" step="0.1" min="0" value="1607">
+        <div class="ligne">
+          <span>Heures dues dans l'année :</span>
+          <span class="groupe">
+            <input type="text" inputmode="decimal" autocomplete="off" class="nombre saisie" id="heuresDues" value="1607">
             <select id="anneeDues"></select>
-          </div>
+          </span>
+        </div>
+
+        <label class="ligne"><span>Nombre de CA restant (jours) :</span>
+          <input type="text" inputmode="decimal" autocomplete="off" class="nombre saisie" id="caRestant">
         </label>
 
-        <label>Nombre de CA restant (jours) :
-          <input type="number" id="caRestant" step="1" min="0">
+        <label class="ligne"><span>Nombre de RTT restant (jours) :</span>
+          <input type="text" inputmode="decimal" autocomplete="off" class="nombre saisie" id="rttRestant">
         </label>
 
-        <label>Nombre de RTT restant (jours) :
-          <input type="number" id="rttRestant" step="1" min="0">
+        <label class="ligne"><span>CRN-1 (jours) :</span>
+          <input type="text" inputmode="decimal" autocomplete="off" class="nombre saisie" id="crn1">
         </label>
 
-        <label>CRN-1 (jours) :
-          <input type="number" id="crn1" step="0.01" min="0">
-        </label>
-
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <div class="boutons">
           <button type="button" class="btn-primary" onclick="calculCET()">Calculer</button>
           <button type="button" class="btn-danger" onclick="resetAll()">Remise à 0</button>
         </div>
+      </div>
+
+      <!-- ===== Colonne du milieu : résultats ===== -->
+      <div class="bloc resultat">
+        <h2>Résultats</h2>
+
+        <div class="graph1607-container">
+          <div class="graph1607-label-row" id="barLabels">
+            <div class="graph1607-label-main" id="labelMain">0 / 1607 h</div>
+            <div class="graph1607-label-sup" id="labelSup"></div>
+          </div>
+
+          <div class="graph1607-bar-bg" id="barBg">
+            <div class="graph1607-bar-fill" id="bar1607"></div>
+            <div class="graph1607-bar-sup" id="barSup"></div>
+          </div>
+        </div>
+
+        <label class="ligne"><span>Heures restantes pour atteindre le seuil annuel :</span>
+          <input type="text" class="nombre" id="heuresRestantes" readonly tabindex="-1">
+        </label>
+
+        <label class="ligne"><span>CRN-1 utilisés pour atteindre le seuil annuel (jours) :</span>
+          <input type="text" class="nombre" id="crn1Utilises" readonly tabindex="-1">
+        </label>
+
+        <label class="ligne"><span>Heures supplémentaires :</span>
+          <input type="text" class="nombre" id="heuresSupp" readonly tabindex="-1">
+        </label>
+
+        <label class="ligne"><span>Jours théoriques issus des heures supp :</span>
+          <input type="text" class="nombre" id="joursTheoriques" readonly tabindex="-1">
+        </label>
+
+        <label class="ligne"><span>Épargne totale possible (jours) :</span>
+          <input type="text" class="nombre" id="epargnePossible" readonly tabindex="-1">
+        </label>
+      </div>
+
+      <!-- ===== Colonne droite : épargne, messages, PDF ===== -->
+      <div class="bloc resultat">
+        <h2>Épargne CA / RTT / CR</h2>
+
+        <label class="ligne"><span>CA épargnables (9 jours maxi) :</span>
+          <input type="text" class="nombre" id="caEpargnables" readonly tabindex="-1">
+        </label>
+
+        <label class="ligne"><span>RTT épargnables (21 jours maxi - 1 jour solidarité) :</span>
+          <input type="text" class="nombre" id="rttEpargnables" readonly tabindex="-1">
+        </label>
+
+        <label class="ligne" id="crLabel"><span>CR utilisable en <span id="crAnnee"></span> :</span>
+          <input type="text" class="nombre" id="crJours" readonly tabindex="-1">
+        </label>
+
+        <label class="ligne"><span>CRN-1 épargnables (15 jours maxi) :</span>
+          <input type="text" class="nombre" id="crn1Epargnables" readonly tabindex="-1">
+        </label>
+
+        <label class="ligne"><span>CRN-2 compteur exceptionnel :</span>
+          <input type="text" class="nombre" id="crn2" readonly tabindex="-1">
+        </label>
+
+        <div id="resume"></div>
 
         <!-- ===== PDF CET ===== -->
         <div class="pdf-actions">
@@ -333,80 +476,11 @@
             Préremplir le PDF CET
           </button>
         </div>
-
       </div>
+
     </div>
 
-    <!-- ===== Résultats ===== -->
-    <div class="row">
-      <div class="bloc resultat">
-        <h2>Résultats</h2>
-
-        <div class="graph1607-container">
-          <div class="graph1607-label-row">
-            <div class="graph1607-label-main" id="labelMain">0 / 1607 h</div>
-            <div class="graph1607-label-sup" id="labelSup"></div>
-          </div>
-
-          <div class="graph1607-bar-bg">
-            <div class="graph1607-bar-fill" id="bar1607"></div>
-            <div class="graph1607-bar-sup" id="barSup"></div>
-          </div>
-        </div>
-
-        <label>Heures restantes pour atteindre le seuil annuel :
-          <input type="number" id="heuresRestantes" readonly>
-        </label>
-
-        <label>CRN-1 utilisés pour atteindre le seuil annuel (jours) :
-          <input type="number" id="crn1Utilises" readonly>
-        </label>
-
-        <label>Heures supplémentaires :
-          <input type="number" id="heuresSupp" readonly>
-        </label>
-
-        <label>Jours théoriques issus des heures supp :
-          <input type="number" id="joursTheoriques" readonly>
-        </label>
-
-        <label>Épargne totale possible (jours) :
-          <input type="number" id="epargnePossible" readonly>
-        </label>
-      </div>
-    </div>
-
-    <!-- ===== Épargne CA / RTT / CR ===== -->
-    <div class="row">
-      <div class="bloc resultat">
-        <h3>Épargne CA / RTT / CR</h3>
-
-        <label>CA épargnables (9 jours maxi) :
-          <input type="number" id="caEpargnables" readonly>
-        </label>
-
-        <label>RTT épargnables (21 jours maxi - 1 jour solidarité) :
-          <input type="number" id="rttEpargnables" readonly>
-        </label>
-
-        <label id="crLabel">
-          CR utilisable en <span id="crAnnee"></span> :
-          <input type="number" id="crJours" readonly>
-        </label>
-
-        <label>CRN-1 épargnables (15 jours maxi) :
-          <input type="number" id="crn1Epargnables" readonly>
-        </label>
-
-        <label>CRN-2 compteur exceptionnel :
-          <input type="number" id="crn2" readonly>
-        </label>
-
-        <div id="resume"></div>
-      </div>
-    </div>
-
-    <div id="version" style="text-align:center; color:#777; font-size:0.85rem; margin:10px 0 20px;">v1.2</div>
+    <div id="version">v1.3</div>
 
   </div>
 
@@ -440,6 +514,60 @@
     // Affichage (string) à 1 décimale
     function format1(n) {
       return round1(n).toFixed(1);
+    }
+
+    // ===== Lecture des nombres saisis : virgule ou point =====
+    // Renvoie null si le champ est vide, NaN si la saisie est invalide
+    // (lettres, deux séparateurs…), sinon le nombre.
+    function convertirNombre(texte) {
+      const t = String(texte === undefined || texte === null ? '' : texte)
+        .replace(/[\s\u00a0\u202f]/g, '');
+      if (t === '') return null;
+      if (!/^[+-]?(\d+([.,]\d*)?|[.,]\d+)$/.test(t)) return NaN;
+      return Number(t.replace(',', '.'));
+    }
+
+    // Valeur d'un champ saisi, à utiliser comme parseFloat(...) : vide => NaN
+    function valeurChamp(id) {
+      const v = convertirNombre(document.getElementById(id).value);
+      return v === null ? NaN : v;
+    }
+
+    const CHAMPS_SAISIS = {
+      cetHistoriqueJours: 'CET "historique"',
+      cetPerenneJours:    'CET "pérenne"',
+      heures:             "Heures effectuées dans l'année",
+      heuresDues:         "Heures dues dans l'année",
+      caRestant:          'Nombre de CA restant',
+      rttRestant:         'Nombre de RTT restant',
+      crn1:               'CRN-1'
+    };
+
+    // Colore en rouge un champ invalide ; renvoie true si le champ est valide
+    function marquerChamp(id) {
+      const el = document.getElementById(id);
+      const ok = !Number.isNaN(convertirNombre(el.value));
+      if (ok) el.classList.remove('saisie-invalide');
+      else    el.classList.add('saisie-invalide');
+      return ok;
+    }
+
+    // Vérifie tous les champs saisis ; affiche un message si l'un est invalide
+    function verifierSaisies() {
+      const erreurs = Object.keys(CHAMPS_SAISIS)
+        .filter(id => !marquerChamp(id))
+        .map(id => `• ${CHAMPS_SAISIS[id]} : « ${document.getElementById(id).value} »`);
+      if (erreurs.length === 0) return true;
+      document.getElementById('quickSummary').textContent =
+        'Synthèse jours épargnables : saisie invalide, corrigez les champs en rouge.';
+      alert('Saisie invalide (calcul non effectué) :\n' + erreurs.join('\n') +
+            '\n\nUtilisez uniquement des chiffres, avec une virgule ou un point pour les décimales (ex. 68,5 ou 68.5).');
+      return false;
+    }
+
+    // Affichage (string) à 1 décimale avec une virgule : « 9,0 »
+    function formatVirgule(n) {
+      return format1(n).replace('.', ',');
     }
 
     // (utilisé dans les textes / label, on garde 2 décimales si non entier)
@@ -507,8 +635,39 @@
     }
 
     function updateLabelMainFromHeuresDues_() {
-      const hd = parseFloat(document.getElementById('heuresDues').value) || 1607;
+      const hd = valeurChamp('heuresDues') || 1607;
       document.getElementById("labelMain").textContent = `0 / ${formatNum(hd)} h`;
+      positionnerTextesBarre();
+    }
+
+    // Place « X / Y h » au-dessus de la partie verte et « +X h sup » au-dessus
+    // de la partie rouge, centrés, sans chevauchement ni débordement.
+    function positionnerTextesBarre() {
+      const fond = document.getElementById('barBg');
+      const main = document.getElementById('labelMain');
+      const sup  = document.getElementById('labelSup');
+      const largeur = fond ? fond.offsetWidth : 0;
+      if (!largeur) return; // page pas encore affichée
+
+      const vert  = parseFloat(document.getElementById('bar1607').style.width) || 0;
+      const rouge = parseFloat(document.getElementById('barSup').style.width) || 0;
+      const wM = main.offsetWidth || 0;
+      const wS = sup.textContent ? (sup.offsetWidth || 0) : 0;
+      const ecart = 8;
+
+      // « +X h sup » : centré sur la partie rouge, sinon collé au bord droit
+      let gS = largeur;
+      if (wS) {
+        const centreRouge = largeur * (vert + rouge / 2) / 100;
+        gS = Math.max(0, Math.min(centreRouge - wS / 2, largeur - wS));
+        sup.style.left = gS + 'px';
+      }
+
+      // « X / Y h » : centré sur la partie verte, sans toucher l'autre texte
+      const centreVert = largeur * vert / 200;
+      const limite = wS ? gS - ecart : largeur;
+      const gM = Math.max(0, Math.min(centreVert - wM / 2, limite - wM));
+      main.style.left = gM + 'px';
     }
 
     function resetAll() {
@@ -529,13 +688,17 @@
         'heuresRestantes','heuresSupp','joursTheoriques','epargnePossible',
         'caEpargnables','rttEpargnables','crn1Epargnables','crJours',
         'crn1Utilises','crn2'
-      ].forEach(id => document.getElementById(id).value = 0);
+      ].forEach(id => document.getElementById(id).value = formatVirgule(0));
+
+      Object.keys(CHAMPS_SAISIS).forEach(id =>
+        document.getElementById(id).classList.remove('saisie-invalide'));
 
       document.getElementById("bar1607").style.width = "0%";
       document.getElementById("barSup").style.width = "0%";
 
       updateLabelMainFromHeuresDues_();
       document.getElementById("labelSup").textContent = "";
+      positionnerTextesBarre();
       document.getElementById("resume").innerHTML = "";
       document.getElementById("quickSummary").textContent =
         "Synthèse jours épargnables : en attente de calcul.";
@@ -548,11 +711,14 @@
     }
 
     function calculCET(options = {}) {
-      const heures      = parseFloat(document.getElementById('heures').value)     || 0;
-      const heuresDues  = parseFloat(document.getElementById('heuresDues').value) || 1607;
-      const caRestant   = parseFloat(document.getElementById('caRestant').value)  || 0;
-      const rttRestant  = parseFloat(document.getElementById('rttRestant').value) || 0;
-      const crn1Input   = parseFloat(document.getElementById('crn1').value)       || 0;
+      // Saisie invalide : message clair, pas de calcul (jamais compté comme 0)
+      if (!verifierSaisies()) return false;
+
+      const heures      = valeurChamp('heures')     || 0;
+      const heuresDues  = valeurChamp('heuresDues') || 1607;
+      const caRestant   = valeurChamp('caRestant')  || 0;
+      const rttRestant  = valeurChamp('rttRestant') || 0;
+      const crn1Input   = valeurChamp('crn1')       || 0;
 
       const HEURES_DUES = heuresDues;
 
@@ -633,17 +799,17 @@
       const epargneTotale = round1(caEpargnables + rttEpargnables + crn1Epargnables);
 
       // ===== Affichages : 1 décimale =====
-      document.getElementById("heuresRestantes").value = format1(heuresRestantes);
-      document.getElementById("crn1Utilises").value    = format1(crn1Utilises);
-      document.getElementById("heuresSupp").value      = format1(heuresSupp);
-      document.getElementById("joursTheoriques").value = format1(joursTheoriques);
-      document.getElementById("epargnePossible").value = format1(epargneTotale);
+      document.getElementById("heuresRestantes").value = formatVirgule(heuresRestantes);
+      document.getElementById("crn1Utilises").value    = formatVirgule(crn1Utilises);
+      document.getElementById("heuresSupp").value      = formatVirgule(heuresSupp);
+      document.getElementById("joursTheoriques").value = formatVirgule(joursTheoriques);
+      document.getElementById("epargnePossible").value = formatVirgule(epargneTotale);
 
-      document.getElementById("caEpargnables").value   = format1(caEpargnables);
-      document.getElementById("rttEpargnables").value  = format1(rttEpargnables);
-      document.getElementById("crJours").value         = format1(crJours);
-      document.getElementById("crn1Epargnables").value = format1(crn1Epargnables);
-      document.getElementById("crn2").value            = format1(crn2);
+      document.getElementById("caEpargnables").value   = formatVirgule(caEpargnables);
+      document.getElementById("rttEpargnables").value  = formatVirgule(rttEpargnables);
+      document.getElementById("crJours").value         = formatVirgule(crJours);
+      document.getElementById("crn1Epargnables").value = formatVirgule(crn1Epargnables);
+      document.getElementById("crn2").value            = formatVirgule(crn2);
 
       // ===== Barres =====
       const bar = document.getElementById("bar1607");
@@ -662,6 +828,7 @@
         `${formatNum(Math.min(heures, HEURES_DUES))} / ${formatNum(HEURES_DUES)} h`;
       document.getElementById("labelSup").textContent =
         heuresSupp > 0 ? `+${formatNum(heuresSupp)} h sup` : "";
+      positionnerTextesBarre();
 
       // ===== Résumé texte (valeurs internes, arrondies à 0,1) =====
       let R = "";
@@ -697,7 +864,7 @@
       document.getElementById("resume").innerHTML = R;
 
       document.getElementById("quickSummary").textContent =
-        `Synthèse jours épargnables : ${format1(caEpargnables)} CA / ${format1(rttEpargnables)} RTT / ${format1(crn1Epargnables)} CRN-1 / ${format1(crJours)} CR / ${format1(crn2)} CRN-2`;
+        `Synthèse jours épargnables : ${formatVirgule(caEpargnables)} CA / ${formatVirgule(rttEpargnables)} RTT / ${formatVirgule(crn1Epargnables)} CRN-1 / ${formatVirgule(crJours)} CR / ${formatVirgule(crn2)} CRN-2`;
 
       resetEpargneColors();
 
@@ -839,8 +1006,8 @@
 
     // ===== Remplissage du PDF CET =====
     async function remplirPdfCET() {
-      // Ne pas afficher la modale
-      calculCET({ silent: true });
+      // Ne pas afficher la modale ; arrêt si une saisie est invalide
+      if (calculCET({ silent: true }) === false) return;
 
       const fileInput = document.getElementById('pdfInput');
       if (!fileInput.files || fileInput.files.length === 0) {
@@ -849,13 +1016,13 @@
       }
 
       // CA total = CA épargnables (max 9) puis règle PDF CA/CA HP
-      const caTotal = parseFloat(document.getElementById('caEpargnables').value) || 0;
+      const caTotal = convertirNombre(document.getElementById('caEpargnables').value) || 0;
 
       // CET historique / pérenne : 0 si la case n'est pas cochée
       const histChk = document.getElementById('cetHistoriqueChk').checked;
-      const histJ   = parseFloat(document.getElementById('cetHistoriqueJours').value) || 0;
+      const histJ   = valeurChamp('cetHistoriqueJours') || 0;
       const perChk  = document.getElementById('cetPerenneChk').checked;
-      const perJ    = parseFloat(document.getElementById('cetPerenneJours').value) || 0;
+      const perJ    = valeurChamp('cetPerenneJours') || 0;
 
       const entrees = {
         ca:   Math.min(caTotal, 7),
@@ -930,7 +1097,7 @@
     }
 
     function initInputs() {
-      const editableNumberInputs = document.querySelectorAll('input[type="number"]:not([readonly])');
+      const editableNumberInputs = document.querySelectorAll('input.saisie');
       editableNumberInputs.forEach(input => {
         input.addEventListener('focus', function () {
           setTimeout(() => input.select(), 0);
@@ -940,6 +1107,26 @@
       const hd = document.getElementById('heuresDues');
       if (hd) {
         hd.addEventListener('input', updateLabelMainFromHeuresDues_);
+      }
+
+      // Cases CET : cochées si le nombre est supérieur à 0, décochées sinon.
+      // On peut toujours les cocher ou décocher à la main ensuite.
+      [['cetHistoriqueJours', 'cetHistoriqueChk'], ['cetPerenneJours', 'cetPerenneChk']]
+        .forEach(([idJours, idCase]) => {
+          const jours = document.getElementById(idJours);
+          const caseCet = document.getElementById(idCase);
+          jours.addEventListener('input', () => {
+            caseCet.checked = (valeurChamp(idJours) || 0) > 0;
+          });
+        });
+
+      // Champ invalide coloré en rouge pendant la saisie
+      Object.keys(CHAMPS_SAISIS).forEach(id =>
+        document.getElementById(id).addEventListener('input', () => marquerChamp(id)));
+
+      // Textes de la barre : à replacer si la largeur de la fenêtre change
+      if (window.addEventListener) {
+        window.addEventListener('resize', positionnerTextesBarre);
       }
 
       // Bonus UX : activer/désactiver le bouton PDF

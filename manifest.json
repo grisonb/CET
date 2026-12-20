@@ -1,0 +1,13 @@
+{
+  "name": "CET",
+  "short_name": "CET",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#C0571B",
+  "theme_color": "#C0571B",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

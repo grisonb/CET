@@ -1,5 +1,24 @@
 # Journal des modifications
 
+## v1.3 — 20/12/2026
+
+- **Cases CET cochées automatiquement.** Taper un nombre supérieur à 0 dans « CET "historique" » ou « CET "pérenne" » coche la case correspondante. Effacer le nombre ou mettre 0 la décoche. Elles restent modifiables à la main.
+- **Icône de l'application.** Elle s'affiche sur l'écran d'accueil de l'iPad et dans l'onglet du navigateur.
+  - Fichiers : icone.svg, apple-touch-icon 180 px, icônes 192 et 512 px, favicon 32 px.
+  - manifest.json simple, avec le nom « CET » et la couleur #C0571B.
+  - Pas de service worker.
+- **Tout tient sur un seul écran** (PC 1920×1080 et iPad à l'horizontale) :
+  - en haut, le titre et la synthèse ;
+  - en dessous, 3 colonnes : Données de l'agent, Résultats, et Épargne avec les messages et le PDF ;
+  - les cases mesurent 40 px de haut, pour être faciles à toucher sur iPad ;
+  - en iPad vertical, la page passe sur une seule colonne.
+- **Synthèse en haut et résultats avec virgule** : « 9,0 CA ».
+- **Point ou virgule acceptés dans tous les champs saisis** : « 68,5 » et « 68.5 » donnent le même résultat, sur PC comme sur iPad, où le clavier numérique décimal s'affiche.
+  - Une saisie invalide (lettres, deux séparateurs…) est colorée en rouge.
+  - Au moment du calcul ou du PDF, un message liste les champs à corriger et rien n'est calculé : une saisie invalide n'est jamais comptée comme 0.
+- **Textes de la barre des heures** : « X / Y h » est centré au-dessus de la partie verte et « +X h sup » au-dessus de la partie rouge. Les deux ne se chevauchent jamais et ne sortent pas de la barre.
+- **Aucun changement des calculs**, ni à l'écran ni dans le PDF. La fenêtre de résumé ne change pas.
+
 ## v1.2 — 20/12/2026
 
 - **Nouvelle année par défaut** dans les deux listes déroulantes (heures effectuées et heures dues) :
