@@ -783,6 +783,31 @@
       return 0;
     }
 
+    // Le CET pérenne doit correspondre au formulaire choisi (mêmes limites que
+    // les contrôles du PDF) : formulaire 1 = 60 jours au plus,
+    // formulaire 2 = de 61 à 80 jours (plus de 60 et au plus 80).
+    // Pas de contrôle si la case CET pérenne n'est pas cochée.
+    // Renvoie le message à afficher, ou '' si tout va bien.
+    function controleCetPerenne(typeFormulaire, perChk, perJ) {
+      if (!perChk) return '';
+      const j = round1(perJ);
+      const jTxt = String(j).replace('.', ',');
+      const fin = ' Le PDF n\'a pas été rempli.';
+      if (j > 80) {
+        return `Votre CET pérenne est de ${jTxt} jours : il dépasse 80 jours, ` +
+               `aucun des deux formulaires (60 jours ou 61 à 80 jours) ne l'accepte.` + fin;
+      }
+      if (typeFormulaire === 1 && j > 60) {
+        return `Votre CET pérenne est de ${jTxt} jours : le formulaire 1 « 60 jours » ` +
+               `accepte 60 jours au plus. Utilisez le formulaire 2 « 61 à 80 jours ».` + fin;
+      }
+      if (typeFormulaire === 2 && j <= 60) {
+        return `Votre CET pérenne est de ${jTxt} jours : le formulaire 2 « 61 à 80 jours » ` +
+               `demande de 61 à 80 jours. Utilisez le formulaire 1 « 60 jours ».` + fin;
+      }
+      return '';
+    }
+
     // Affichage façon PDF (AFNumber_Format à 1 décimale, virgule) : « 20,0 »
     function formatPdf(n) {
       return n === null ? '' : format1(n).replace('.', ',');
@@ -829,6 +854,12 @@
         const typeFormulaire = detecterFormulaireCET(form);
         if (!typeFormulaire) {
           alert("Ce PDF n'est pas reconnu comme un formulaire CET (60 jours ou 61 à 80 jours). Rien n'a été rempli.");
+          return;
+        }
+
+        const erreurCetp = controleCetPerenne(typeFormulaire, perChk, perJ);
+        if (erreurCetp) {
+          alert(erreurCetp);
           return;
         }
 
