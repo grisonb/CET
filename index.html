@@ -65,8 +65,23 @@
     }
 
     .bloc-agent {
-      border: 1px solid #c5d8f5;
-      background: #e8f3ff;
+      border: 1px solid #b9d3f5;
+      background: #e8f1fd;
+    }
+
+    .bloc-resultats {
+      border: 1px solid #e6d3a8;
+      background: #fbf4e4;
+    }
+
+    .bloc-epargne {
+      border: 1px solid #b5dcc0;
+      background: #eaf7ee;
+    }
+
+    .bloc-epargne #resume,
+    .bloc-epargne .pdf-actions {
+      border-top-color: #cfe5d5;
     }
 
     /* Une ligne = libellé à gauche, case(s) à droite */
@@ -341,7 +356,7 @@
   <div class="page">
     <h1>Gestion des jours épargnables (épargne temps / €€€)</h1>
 
-    <div id="quickSummary">Synthèse jours épargnables : en attente de calcul.</div>
+    <div id="quickSummary">Synthèse jours épargnables&nbsp;: en attente de calcul.</div>
 
     <div class="colonnes">
 
@@ -373,7 +388,7 @@
         </div>
 
         <div class="ligne">
-          <span>Heures effectuées dans l'année :</span>
+          <span>Heures effectuées dans l'année&nbsp;:</span>
           <span class="groupe">
             <input type="text" inputmode="decimal" autocomplete="off" class="nombre saisie" id="heures">
             <select id="annee" onchange="majLibelleCR()"></select>
@@ -381,22 +396,22 @@
         </div>
 
         <div class="ligne">
-          <span>Heures dues dans l'année :</span>
+          <span>Heures dues dans l'année&nbsp;:</span>
           <span class="groupe">
             <input type="text" inputmode="decimal" autocomplete="off" class="nombre saisie" id="heuresDues" value="1607">
             <select id="anneeDues"></select>
           </span>
         </div>
 
-        <label class="ligne"><span>Nombre de CA restant (jours) :</span>
+        <label class="ligne"><span>Nombre de CA restant (jours)&nbsp;:</span>
           <input type="text" inputmode="decimal" autocomplete="off" class="nombre saisie" id="caRestant">
         </label>
 
-        <label class="ligne"><span>Nombre de RTT restant (jours) :</span>
+        <label class="ligne"><span>Nombre de RTT restant (jours)&nbsp;:</span>
           <input type="text" inputmode="decimal" autocomplete="off" class="nombre saisie" id="rttRestant">
         </label>
 
-        <label class="ligne"><span>CRN-1 (jours) :</span>
+        <label class="ligne"><span>CRN-1 (jours)&nbsp;:</span>
           <input type="text" inputmode="decimal" autocomplete="off" class="nombre saisie" id="crn1">
         </label>
 
@@ -407,12 +422,12 @@
       </div>
 
       <!-- ===== Colonne du milieu : résultats ===== -->
-      <div class="bloc resultat">
+      <div class="bloc resultat bloc-resultats">
         <h2>Résultats</h2>
 
         <div class="graph1607-container">
           <div class="graph1607-label-row" id="barLabels">
-            <div class="graph1607-label-main" id="labelMain">0 / 1607 h</div>
+            <div class="graph1607-label-main" id="labelMain">0 / 1607&nbsp;h</div>
             <div class="graph1607-label-sup" id="labelSup"></div>
           </div>
 
@@ -422,48 +437,48 @@
           </div>
         </div>
 
-        <label class="ligne"><span>Heures restantes pour atteindre le seuil annuel :</span>
+        <label class="ligne"><span>Heures restantes pour atteindre le seuil annuel&nbsp;:</span>
           <input type="text" class="nombre" id="heuresRestantes" readonly tabindex="-1">
         </label>
 
-        <label class="ligne"><span>CRN-1 utilisés pour atteindre le seuil annuel (jours) :</span>
+        <label class="ligne"><span>CRN-1 utilisés pour atteindre le seuil annuel (jours)&nbsp;:</span>
           <input type="text" class="nombre" id="crn1Utilises" readonly tabindex="-1">
         </label>
 
-        <label class="ligne"><span>Heures supplémentaires :</span>
+        <label class="ligne"><span>Heures supplémentaires&nbsp;:</span>
           <input type="text" class="nombre" id="heuresSupp" readonly tabindex="-1">
         </label>
 
-        <label class="ligne"><span>Jours théoriques issus des heures supp :</span>
+        <label class="ligne"><span>Jours théoriques issus des heures supp&nbsp;:</span>
           <input type="text" class="nombre" id="joursTheoriques" readonly tabindex="-1">
         </label>
 
-        <label class="ligne"><span>Épargne totale possible (jours) :</span>
+        <label class="ligne"><span>Épargne totale possible (jours)&nbsp;:</span>
           <input type="text" class="nombre" id="epargnePossible" readonly tabindex="-1">
         </label>
       </div>
 
       <!-- ===== Colonne droite : épargne, messages, PDF ===== -->
-      <div class="bloc resultat">
+      <div class="bloc resultat bloc-epargne">
         <h2>Épargne CA / RTT / CR</h2>
 
-        <label class="ligne"><span>CA épargnables (9 jours maxi) :</span>
+        <label class="ligne"><span>CA épargnables (9 jours maxi)&nbsp;:</span>
           <input type="text" class="nombre" id="caEpargnables" readonly tabindex="-1">
         </label>
 
-        <label class="ligne"><span>RTT épargnables (21 jours maxi - 1 jour solidarité) :</span>
+        <label class="ligne"><span>RTT épargnables (21 jours maxi - 1 jour solidarité)&nbsp;:</span>
           <input type="text" class="nombre" id="rttEpargnables" readonly tabindex="-1">
         </label>
 
-        <label class="ligne" id="crLabel"><span>CR utilisable en <span id="crAnnee"></span> :</span>
+        <label class="ligne" id="crLabel"><span>CR utilisable en <span id="crAnnee"></span>&nbsp;:</span>
           <input type="text" class="nombre" id="crJours" readonly tabindex="-1">
         </label>
 
-        <label class="ligne"><span>CRN-1 épargnables (15 jours maxi) :</span>
+        <label class="ligne"><span>CRN-1 épargnables (15 jours maxi)&nbsp;:</span>
           <input type="text" class="nombre" id="crn1Epargnables" readonly tabindex="-1">
         </label>
 
-        <label class="ligne"><span>CRN-2 compteur exceptionnel :</span>
+        <label class="ligne"><span>CRN-2 compteur exceptionnel&nbsp;:</span>
           <input type="text" class="nombre" id="crn2" readonly tabindex="-1">
         </label>
 
@@ -480,7 +495,7 @@
 
     </div>
 
-    <div id="version">v1.3</div>
+    <div id="version">v1.4</div>
 
   </div>
 
@@ -556,11 +571,11 @@
     function verifierSaisies() {
       const erreurs = Object.keys(CHAMPS_SAISIS)
         .filter(id => !marquerChamp(id))
-        .map(id => `• ${CHAMPS_SAISIS[id]} : « ${document.getElementById(id).value} »`);
+        .map(id => `• ${CHAMPS_SAISIS[id]}\u00a0: « ${document.getElementById(id).value} »`);
       if (erreurs.length === 0) return true;
       document.getElementById('quickSummary').textContent =
-        'Synthèse jours épargnables : saisie invalide, corrigez les champs en rouge.';
-      alert('Saisie invalide (calcul non effectué) :\n' + erreurs.join('\n') +
+        'Synthèse jours épargnables\u00a0: saisie invalide, corrigez les champs en rouge.';
+      alert('Saisie invalide (calcul non effectué)\u00a0:\n' + erreurs.join('\n') +
             '\n\nUtilisez uniquement des chiffres, avec une virgule ou un point pour les décimales (ex. 68,5 ou 68.5).');
       return false;
     }
@@ -570,9 +585,9 @@
       return format1(n).replace('.', ',');
     }
 
-    // (utilisé dans les textes / label, on garde 2 décimales si non entier)
+    // (utilisé dans les textes / label, on garde 2 décimales si non entier, avec une virgule)
     function formatNum(n) {
-      return Number.isInteger(n) ? n : Number(n).toFixed(2);
+      return Number.isInteger(n) ? String(n) : Number(n).toFixed(2).replace('.', ',');
     }
 
     // Année proposée par défaut : de juillet à décembre, l'année en cours ;
@@ -636,7 +651,7 @@
 
     function updateLabelMainFromHeuresDues_() {
       const hd = valeurChamp('heuresDues') || 1607;
-      document.getElementById("labelMain").textContent = `0 / ${formatNum(hd)} h`;
+      document.getElementById("labelMain").textContent = `0 / ${formatNum(hd)}\u00a0h`;
       positionnerTextesBarre();
     }
 
@@ -701,7 +716,7 @@
       positionnerTextesBarre();
       document.getElementById("resume").innerHTML = "";
       document.getElementById("quickSummary").textContent =
-        "Synthèse jours épargnables : en attente de calcul.";
+        "Synthèse jours épargnables\u00a0: en attente de calcul.";
 
       window._lastBaseRTT = 0;
       window._lastCrn1Epargnables = 0;
@@ -757,7 +772,7 @@
           caEpargnables = round1(caRestant);
         } else {
           explicationCA =
-            `Vous avez bien atteint le seuil annuel (${formatNum(HEURES_DUES)} h), mais vous ne pouvez pas épargner de CA car il vous reste plus de 9 jours (minimum 20 CA à poser).`;
+            `Vous avez bien atteint le seuil annuel (${formatNum(HEURES_DUES)}\u00a0h), mais vous ne pouvez pas épargner de CA car il vous reste plus de 9 jours (minimum 20 CA à poser).`;
         }
       }
 
@@ -825,9 +840,9 @@
       }
 
       document.getElementById("labelMain").textContent =
-        `${formatNum(Math.min(heures, HEURES_DUES))} / ${formatNum(HEURES_DUES)} h`;
+        `${formatNum(Math.min(heures, HEURES_DUES))} / ${formatNum(HEURES_DUES)}\u00a0h`;
       document.getElementById("labelSup").textContent =
-        heuresSupp > 0 ? `+${formatNum(heuresSupp)} h sup` : "";
+        heuresSupp > 0 ? `+${formatNum(heuresSupp)}\u00a0h sup` : "";
       positionnerTextesBarre();
 
       // ===== Résumé texte (valeurs internes, arrondies à 0,1) =====
@@ -835,14 +850,14 @@
 
       if (seuil1607) {
         if (heures >= HEURES_DUES && crn1Utilises === 0) {
-          R += `Vous atteignez le seuil de ${formatNum(HEURES_DUES)} h uniquement avec vos heures effectuées.<br><br>`;
+          R += `Vous atteignez le seuil de ${formatNum(HEURES_DUES)}\u00a0h uniquement avec vos heures effectuées.<br><br>`;
         } else {
-          R += `Vous atteignez le seuil de ${formatNum(HEURES_DUES)} h grâce à ${format1(crn1Utilises)} jour(s) de CRN-1 utilisés.<br><br>`;
+          R += `Vous atteignez le seuil de ${formatNum(HEURES_DUES)}\u00a0h grâce à ${formatVirgule(crn1Utilises)} jour(s) de CRN-1 utilisés.<br><br>`;
         }
 
-        R += `Vous pouvez épargner ${format1(caEpargnables)} jour(s) de CA et ${format1(rttEpargnables)} jour(s) de RTT`;
+        R += `Vous pouvez épargner ${formatVirgule(caEpargnables)} jour(s) de CA et ${formatVirgule(rttEpargnables)} jour(s) de RTT`;
         if (baseRTT > 0) {
-          R += ` (${format1(baseRTT)} jours générés moins 1 jour de solidarité).`;
+          R += ` (${formatVirgule(baseRTT)} jours générés moins 1 jour de solidarité).`;
         }
         R += `<br><br>`;
 
@@ -850,12 +865,12 @@
           R += `<span style="color:#c62828;">${explicationCA}</span><br><br>`;
         }
 
-        R += `Il vous reste ${format1(crn1Restants)} jour(s) de CRN-1 après utilisation, dont ${format1(crn1Epargnables)} jour(s) épargnable(s).<br><br>`;
-        R += `Le surplus alimente ${format1(crn2)} jour(s) de CRN-2.`;
+        R += `Il vous reste ${formatVirgule(crn1Restants)} jour(s) de CRN-1 après utilisation, dont ${formatVirgule(crn1Epargnables)} jour(s) épargnable(s).<br><br>`;
+        R += `Le surplus alimente ${formatVirgule(crn2)} jour(s) de CRN-2.`;
       } else {
-        R += `Vous n'atteignez pas le seuil de ${formatNum(HEURES_DUES)} h : il manque encore ${format1(heuresRestantes)} h.<br><br>`;
+        R += `Vous n'atteignez pas le seuil de ${formatNum(HEURES_DUES)}\u00a0h\u00a0: il manque encore ${formatVirgule(heuresRestantes)}\u00a0h.<br><br>`;
         if (crn1Input > 0) {
-          R += `Vos ${format1(crn1Input)} CRN-1 ne suffisent pas à atteindre ${formatNum(HEURES_DUES)} h et ne sont donc pas épargnables.`;
+          R += `Vos ${formatVirgule(crn1Input)} CRN-1 ne suffisent pas à atteindre ${formatNum(HEURES_DUES)}\u00a0h et ne sont donc pas épargnables.`;
         } else {
           R += `Vous ne disposez d'aucun CRN-1 pour combler ce manque.`;
         }
@@ -864,7 +879,7 @@
       document.getElementById("resume").innerHTML = R;
 
       document.getElementById("quickSummary").textContent =
-        `Synthèse jours épargnables : ${formatVirgule(caEpargnables)} CA / ${formatVirgule(rttEpargnables)} RTT / ${formatVirgule(crn1Epargnables)} CRN-1 / ${formatVirgule(crJours)} CR / ${formatVirgule(crn2)} CRN-2`;
+        `Synthèse jours épargnables\u00a0: ${formatVirgule(caEpargnables)} CA / ${formatVirgule(rttEpargnables)} RTT / ${formatVirgule(crn1Epargnables)} CRN-1 / ${formatVirgule(crJours)} CR / ${formatVirgule(crn2)} CRN-2`;
 
       resetEpargneColors();
 
@@ -985,15 +1000,15 @@
       const jTxt = String(j).replace('.', ',');
       const fin = ' Le PDF n\'a pas été rempli.';
       if (j > 80) {
-        return `Votre CET pérenne est de ${jTxt} jours : il dépasse 80 jours, ` +
+        return `Votre CET pérenne est de ${jTxt} jours\u00a0: il dépasse 80 jours, ` +
                `aucun des deux formulaires (60 jours ou 61 à 80 jours) ne l'accepte.` + fin;
       }
       if (typeFormulaire === 1 && j > 60) {
-        return `Votre CET pérenne est de ${jTxt} jours : le formulaire 1 « 60 jours » ` +
+        return `Votre CET pérenne est de ${jTxt} jours\u00a0: le formulaire 1 « 60 jours » ` +
                `accepte 60 jours au plus. Utilisez le formulaire 2 « 61 à 80 jours ».` + fin;
       }
       if (typeFormulaire === 2 && j <= 60) {
-        return `Votre CET pérenne est de ${jTxt} jours : le formulaire 2 « 61 à 80 jours » ` +
+        return `Votre CET pérenne est de ${jTxt} jours\u00a0: le formulaire 2 « 61 à 80 jours » ` +
                `demande de 61 à 80 jours. Utilisez le formulaire 1 « 60 jours ».` + fin;
       }
       return '';
@@ -1081,7 +1096,7 @@
         outBytes = await pdfDoc.save({ updateFieldAppearances: false });
       } catch (err) {
         console.error(err);
-        alert("Le PDF n'a pas pu être rempli : " + (err && err.message ? err.message : err));
+        alert("Le PDF n'a pas pu être rempli\u00a0: " + (err && err.message ? err.message : err));
         return;
       }
 

@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## v1.4 — 20/12/2026
+
+- **Une couleur de fond par colonne :**
+  - Données de l'agent en bleu clair ;
+  - Résultats en beige clair ;
+  - Épargne en vert très clair, avec des traits de séparation assortis.
+
+  Les cases de résultat gardent leurs couleurs.
+- **Espaces insécables avant « : » et avant « h »** (« 1607 h », « +293 h sup »), partout : libellés, synthèse, messages, fenêtre de résumé et alertes. Le « : » ne se retrouve plus seul en début de ligne.
+- **Virgules dans les messages sous l'épargne et dans la fenêtre « Résumé de votre situation CET »** (« 9,0 jour(s) »). Les heures avec décimales de la barre et des messages passent aussi à la virgule (« 1970,50 h »).
+- **Aucun changement des calculs** ni de la disposition en 3 colonnes.
+
 ## v1.3 — 20/12/2026
 
 - **Cases CET cochées automatiquement.** Taper un nombre supérieur à 0 dans « CET "historique" » ou « CET "pérenne" » coche la case correspondante. Effacer le nombre ou mettre 0 la décoche. Elles restent modifiables à la main.
