@@ -406,7 +406,7 @@
       </div>
     </div>
 
-    <div id="version" style="text-align:center; color:#777; font-size:0.85rem; margin:10px 0 20px;">v1.1</div>
+    <div id="version" style="text-align:center; color:#777; font-size:0.85rem; margin:10px 0 20px;">v1.2</div>
 
   </div>
 
@@ -447,14 +447,24 @@
       return Number.isInteger(n) ? n : Number(n).toFixed(2);
     }
 
+    // Année proposée par défaut : de juillet à décembre, l'année en cours ;
+    // de janvier à juin, l'année précédente.
+    function anneeParDefaut(date) {
+      const d = date || new Date();
+      return d.getMonth() >= 6 ? d.getFullYear() : d.getFullYear() - 1;
+    }
+
     function initAnnee() {
       const select1 = document.getElementById("annee");
       const select2 = document.getElementById("anneeDues");
 
-      // Par défaut : N-1
-      const current = new Date().getFullYear() - 1;
+      const current = anneeParDefaut();
 
-      for (let a = 2023; a <= 2032; a++) {
+      // Liste 2023 à 2032, élargie si l'année par défaut est en dehors
+      const debut = Math.min(2023, current);
+      const fin   = Math.max(2032, current);
+
+      for (let a = debut; a <= fin; a++) {
         const o1 = document.createElement("option");
         o1.value = a;
         o1.textContent = a;
@@ -713,10 +723,11 @@
     // Edge et Chrome n'exécutent pas : on reproduit ici ces formules.
     // typeFormulaire : 1 = régime de droit commun (60 jours),
     //                  2 = régime dérogatoire (61 à 80 jours).
-    // Les champs remplis à la main (I1, RAFP1, I2, RAFP2, maintien) valent 0.
+    // Champs laissés vides (remplis à la main) : I1, RAFP1, RAFP2 (valent 0).
+    // maintien et I2 sont calculés (répartition automatique des options).
     // Renvoie des nombres arrondis au dixième, ou null pour une case vide.
     function calculChampsPdf(e, typeFormulaire) {
-      const I1 = 0, RAFP1 = 0, I2 = 0, RAFP2 = 0, maintien = 0;
+      const I1 = 0, RAFP1 = 0, RAFP2 = 0;
 
       const CA   = round1(e.ca);
       const CAHP = round1(e.caHp);
@@ -740,6 +751,17 @@
         else                          Max = Math.min(seuil, 10);
       }
 
+      // « Nombre de jours à maintenir en congés » = Max, sans dépasser
+      // « > seuil options » ; 0 si Max est vide ou si le seuil vaut 0.
+      // (Respecte la validation du PDF : maintien <= Max et <= seuil.)
+      let maintien = 0;
+      if (Max !== null && seuil > 0) {
+        maintien = round1(Math.max(0, Math.min(Max, seuil)));
+      }
+
+      // « Nombre de jours à indemniser » = le reste, jamais négatif
+      const I2 = round1(Math.max(0, seuil - maintien));
+
       return {
         'CA': CA,
         'CA HP': CAHP,
@@ -756,6 +778,8 @@
         'Text19': STOCKA,
         '> seuil options': seuil,
         'Max': Max,
+        'maintien': maintien,
+        'I2': I2,
         'RAR': round1(seuil - I2 - RAFP2 - maintien),
         'Solde': round1(STOCKA + maintien - seuil)
       };

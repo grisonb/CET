@@ -1,5 +1,20 @@
 # Journal des modifications
 
+## v1.2 — 20/12/2026
+
+- **Nouvelle année par défaut** dans les deux listes déroulantes (heures effectuées et heures dues) :
+  - de juillet à décembre, c'est l'année en cours ;
+  - de janvier à juin, c'est l'année précédente ;
+  - si cette année n'est pas dans la liste (2023 à 2032), la liste est élargie pour l'inclure.
+- **PDF : « Nombre de jours à maintenir en congés » (maintien) est rempli.**
+  - Il vaut Max, sans dépasser « > seuil options ».
+  - Il vaut 0 si Max est vide ou si « > seuil options » vaut 0.
+  - La règle vaut pour les deux formulaires.
+- **PDF : « Nombre de jours à indemniser » (I2) est rempli** avec le reste, soit « > seuil options » − maintien, sans jamais descendre sous 0.
+- **Recalcul de RAR et Solde.** RAR vaut donc 0, et Solde vaut STOCKA + maintien − « > seuil options ».
+- **Cases toujours laissées vides :** RAFP2, ainsi que I1 et RAFP1 (CET historique).
+- **Aucun changement des calculs affichés à l'écran.**
+
 ## v1.1 — 20/12/2026
 
 - **Toutes les cases calculées du PDF sont maintenant remplies.**
