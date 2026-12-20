@@ -406,6 +406,8 @@
       </div>
     </div>
 
+    <div id="version" style="text-align:center; color:#777; font-size:0.85rem; margin:10px 0 20px;">v1.1</div>
+
   </div>
 
   <!-- ===== MODALE ===== -->
@@ -419,7 +421,7 @@
   </div>
 
   <!-- pdf-lib (nécessaire pour remplir le PDF) -->
-  <script src="https://unpkg.com/pdf-lib/dist/pdf-lib.min.js"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 
   <script>
     // Pour transfert PDF : on garde des valeurs "brutes"
@@ -706,6 +708,86 @@
       }
     } // ✅ FIN calculCET()
 
+    // ===== Calcul des cases du PDF CET =====
+    // Le PDF calcule ses cases avec des scripts Acrobat que pdf-lib, l'iPad,
+    // Edge et Chrome n'exécutent pas : on reproduit ici ces formules.
+    // typeFormulaire : 1 = régime de droit commun (60 jours),
+    //                  2 = régime dérogatoire (61 à 80 jours).
+    // Les champs remplis à la main (I1, RAFP1, I2, RAFP2, maintien) valent 0.
+    // Renvoie des nombres arrondis au dixième, ou null pour une case vide.
+    function calculChampsPdf(e, typeFormulaire) {
+      const I1 = 0, RAFP1 = 0, I2 = 0, RAFP2 = 0, maintien = 0;
+
+      const CA   = round1(e.ca);
+      const CAHP = round1(e.caHp);
+      const RTT  = round1(e.rtt);
+      const RC   = round1(e.rc);
+      const CETH = round1(e.ceth);
+      const CETP = round1(e.cetp);
+
+      const JE     = round1(CA + CAHP + RTT + RC);
+      const STOCKA = round1(CETP + JE);
+      const seuil  = round1(Math.max(0, STOCKA - 15));
+
+      let Max = null;
+      if (typeFormulaire === 2) {
+        // Script « Max » du formulaire 61 à 80 jours
+        if (CETP > 60 && CETP <= 80) Max = round1(CETP - 15);
+      } else {
+        // Script « Max » du formulaire 60 jours
+        if (CETP >= 15 && CETP <= 50) Max = Math.min(seuil, round1(CETP - 5));
+        else if (CETP > 50)           Max = Math.min(seuil, 45);
+        else                          Max = Math.min(seuil, 10);
+      }
+
+      return {
+        'CA': CA,
+        'CA HP': CAHP,
+        'RTT': RTT,
+        'RC': RC,
+        'CETH': CETH,
+        'CETH1': CETH,
+        'Text1': round1(Math.max(0, CETH - 15)),
+        'STOCKH': round1(CETH - I1 - RAFP1),
+        'CETP': CETP,
+        'CETP1': CETP,
+        'JE': JE,
+        'STOCKA': STOCKA,
+        'Text19': STOCKA,
+        '> seuil options': seuil,
+        'Max': Max,
+        'RAR': round1(seuil - I2 - RAFP2 - maintien),
+        'Solde': round1(STOCKA + maintien - seuil)
+      };
+    }
+
+    // Reconnaît le formulaire chargé en lisant le script de calcul de « Max »
+    function detecterFormulaireCET(form) {
+      let script = '';
+      try {
+        const field = form.getTextField('Max');
+        const aa = field.acroField.dict.lookup(PDFLib.PDFName.of('AA'));
+        const action = aa && aa.lookup(PDFLib.PDFName.of('C'));
+        const js = action && action.lookup(PDFLib.PDFName.of('JS'));
+        if (js instanceof PDFLib.PDFRawStream) {
+          script = new TextDecoder('latin1').decode(PDFLib.decodePDFRawStream(js).decode());
+        } else if (js && js.decodeText) {
+          script = js.decodeText();
+        }
+      } catch (e) {
+        return 0;
+      }
+      const s = script.replace(/\s+/g, '');
+      if (s.includes('<=80') && s.includes('>60')) return 2;
+      if (s.includes('<=50') && s.includes('45')) return 1;
+      return 0;
+    }
+
+    // Affichage façon PDF (AFNumber_Format à 1 décimale, virgule) : « 20,0 »
+    function formatPdf(n) {
+      return n === null ? '' : format1(n).replace('.', ',');
+    }
+
     // ===== Remplissage du PDF CET =====
     async function remplirPdfCET() {
       // Ne pas afficher la modale
@@ -719,59 +801,67 @@
 
       // CA total = CA épargnables (max 9) puis règle PDF CA/CA HP
       const caTotal = parseFloat(document.getElementById('caEpargnables').value) || 0;
-      const ca   = Math.min(caTotal, 7);
-      const caHp = Math.max(0, caTotal - 7);
 
-      // RTT à transférer SANS retirer journée solidarité => baseRTT
-      const rttPdf = parseFloat(window._lastBaseRTT) || 0;
-
-      // "repos compensateurs..." du PDF = CRN-1 épargnables
-      const rcPdf = parseFloat(window._lastCrn1Epargnables) || 0;
-
-      // Charger le PDF choisi
-      const bytes = await fileInput.files[0].arrayBuffer();
-      const pdfDoc = await PDFLib.PDFDocument.load(bytes);
-      const form = pdfDoc.getForm();
-
-      // ===== CET historique / pérenne (cases + jours) =====
+      // CET historique / pérenne : 0 si la case n'est pas cochée
       const histChk = document.getElementById('cetHistoriqueChk').checked;
       const histJ   = parseFloat(document.getElementById('cetHistoriqueJours').value) || 0;
-
       const perChk  = document.getElementById('cetPerenneChk').checked;
       const perJ    = parseFloat(document.getElementById('cetPerenneJours').value) || 0;
 
-      const pdfHistChk = form.getCheckBox('Check Box14');
-      const pdfPerChk  = form.getCheckBox('Check Box16');
+      const entrees = {
+        ca:   Math.min(caTotal, 7),
+        caHp: Math.max(0, caTotal - 7),
+        // RTT à transférer SANS retirer journée solidarité => baseRTT
+        rtt:  parseFloat(window._lastBaseRTT) || 0,
+        // "repos compensateurs..." du PDF = CRN-1 épargnables
+        rc:   parseFloat(window._lastCrn1Epargnables) || 0,
+        ceth: histChk ? histJ : 0,
+        cetp: perChk ? perJ : 0
+      };
 
-      const pdfHistDays = form.getTextField('CETH');
-      const pdfPerDays  = form.getTextField('CETP');
+      let outBytes;
+      try {
+        // Charger le PDF choisi
+        const bytes = await fileInput.files[0].arrayBuffer();
+        const pdfDoc = await PDFLib.PDFDocument.load(bytes);
+        const form = pdfDoc.getForm();
 
-      // Astuce : forcer une "saisie" en repassant par '0' pour déclencher les calculs du PDF
-      if (histChk) {
-        pdfHistChk.check();
-        pdfHistDays.setText('0');
-        pdfHistDays.setText(String(histJ));
-      } else {
-        pdfHistChk.uncheck();
-        pdfHistDays.setText('0');
+        const typeFormulaire = detecterFormulaireCET(form);
+        if (!typeFormulaire) {
+          alert("Ce PDF n'est pas reconnu comme un formulaire CET (60 jours ou 61 à 80 jours). Rien n'a été rempli.");
+          return;
+        }
+
+        if (histChk) form.getCheckBox('Check Box14').check();
+        else         form.getCheckBox('Check Box14').uncheck();
+        if (perChk)  form.getCheckBox('Check Box16').check();
+        else         form.getCheckBox('Check Box16').uncheck();
+
+        const valeurs = calculChampsPdf(entrees, typeFormulaire);
+
+        // 1) Texte affiché « 20,0 », puis génération de l'apparence des cases
+        //    (visible dans tous les lecteurs, même sans scripts).
+        for (const [nom, v] of Object.entries(valeurs)) {
+          form.getTextField(nom).setText(formatPdf(v));
+        }
+        const helv = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
+        form.updateFieldAppearances(helv);
+
+        // 2) Valeur interne avec un point (« 20 », « 1.3 »), comme la stocke
+        //    Acrobat : ses scripts peuvent ainsi refaire les calculs si le PDF
+        //    est modifié ensuite. L'apparence générée reste « 20,0 ».
+        for (const [nom, v] of Object.entries(valeurs)) {
+          form.getTextField(nom).acroField.setValue(
+            PDFLib.PDFHexString.fromText(v === null ? '' : String(v))
+          );
+        }
+
+        outBytes = await pdfDoc.save({ updateFieldAppearances: false });
+      } catch (err) {
+        console.error(err);
+        alert("Le PDF n'a pas pu être rempli : " + (err && err.message ? err.message : err));
+        return;
       }
-
-      if (perChk) {
-        pdfPerChk.check();
-        pdfPerDays.setText('0');
-        pdfPerDays.setText(String(perJ));
-      } else {
-        pdfPerChk.uncheck();
-        pdfPerDays.setText('0');
-      }
-
-      // Champs du PDF
-      form.getTextField('CA').setText(String(ca));
-      form.getTextField('CA HP').setText(String(caHp));
-      form.getTextField('RTT').setText(String(rttPdf));
-      form.getTextField('RC').setText(String(rcPdf));
-
-      const outBytes = await pdfDoc.save();
 
       const blob = new Blob([outBytes], { type: 'application/pdf' });
       const url = URL.createObjectURL(blob);
