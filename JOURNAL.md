@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## v1.6 — 21/12/2026
+
+- **La journée de solidarité n'est plus retirée.** Le logiciel de pointage la retire déjà (compteur RTT, demandes de congés).
+  - **RTT épargnables à l'écran :** ils valent les RTT générés, c'est-à-dire le plus petit de : jours théoriques, RTT restants, 21. Le plafond de 20 disparaît, le plafond reste 21.
+  - **Libellé :** « RTT épargnables (21 jours maxi) ».
+  - **Résumé :** la parenthèse sur la solidarité est supprimée. La phrase « Vous pouvez épargner … jour(s) de RTT. » se termine toujours par un point, même sans RTT.
+  - **Synthèse, épargne totale possible et couleurs des cases :** elles utilisent la nouvelle valeur.
+- **PDF inchangé :** il recevait déjà les RTT générés, arrondis au jour entier inférieur.
+
 ## v1.5 — 21/12/2026
 
 - **Jours entiers dans le PDF.** Le CET n'accepte que des journées complètes, selon le guide CET du ministère de l'Intérieur, et le script du PDF refuse un total JE à virgule.

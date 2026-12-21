@@ -473,7 +473,7 @@
           <input type="text" class="nombre" id="caEpargnables" readonly tabindex="-1">
         </label>
 
-        <label class="ligne"><span>RTT épargnables (21 jours maxi - 1 jour solidarité)&nbsp;:</span>
+        <label class="ligne"><span>RTT épargnables (21 jours maxi)&nbsp;:</span>
           <input type="text" class="nombre" id="rttEpargnables" readonly tabindex="-1">
         </label>
 
@@ -503,7 +503,7 @@
 
     </div>
 
-    <div id="version">v1.5</div>
+    <div id="version">v1.6</div>
 
   </div>
 
@@ -522,7 +522,7 @@
 
   <script>
     // Pour transfert PDF : on garde des valeurs "brutes"
-    // RTT transféré = baseRTT (AVANT retrait journée solidarité)
+    // RTT transféré = RTT générés (baseRTT)
     // RC du PDF = CRN-1 épargnables
     window._lastBaseRTT = 0;
     window._lastCrn1Epargnables = 0;
@@ -793,11 +793,9 @@
         // ===== Jours théoriques : arrondi à 0,1 =====
         joursTheoriques = round1(heuresSupp / HEURES_PAR_JOUR);
 
-        // baseRTT = jours "générés" (inclut potentiellement la journée solidarité)
+        // RTT générés = le plus petit de : jours théoriques, RTT restants, 21
         baseRTT = round1(Math.min(joursTheoriques, rttRestant, 21));
-
-        const rttSansSolidarite = round1(Math.max(0, baseRTT - 1));
-        rttEpargnables = round1(Math.min(20, rttSansSolidarite));
+        rttEpargnables = baseRTT;
 
         // CR : arrondi à 0,1
         crJours = round1(joursTheoriques - baseRTT);
@@ -816,7 +814,7 @@
       }
 
       // Mémos pour transfert PDF
-      window._lastBaseRTT = baseRTT;                 // RTT sans retirer solidarité
+      window._lastBaseRTT = baseRTT;                 // RTT générés
       window._lastCrn1Epargnables = crn1Epargnables; // RC PDF = CRN-1 épargnables
 
       const epargneTotale = round1(caEpargnables + rttEpargnables + crn1Epargnables);
@@ -863,11 +861,7 @@
           R += `Vous atteignez le seuil de ${formatNum(HEURES_DUES)}\u00a0h grâce à ${formatVirgule(crn1Utilises)} jour(s) de CRN-1 utilisés.<br><br>`;
         }
 
-        R += `Vous pouvez épargner ${formatVirgule(caEpargnables)} jour(s) de CA et ${formatVirgule(rttEpargnables)} jour(s) de RTT`;
-        if (baseRTT > 0) {
-          R += ` (${formatVirgule(baseRTT)} jours générés moins 1 jour de solidarité).`;
-        }
-        R += `<br><br>`;
+        R += `Vous pouvez épargner ${formatVirgule(caEpargnables)} jour(s) de CA et ${formatVirgule(rttEpargnables)} jour(s) de RTT.<br><br>`;
 
         if (explicationCA) {
           R += `<span style="color:#c62828;">${explicationCA}</span><br><br>`;
@@ -1065,7 +1059,7 @@
       const entrees = {
         ca:   Math.min(caJours, 7),
         caHp: Math.min(2, Math.max(0, caJours - 7)),
-        // RTT à transférer SANS retirer journée solidarité => baseRTT
+        // RTT à transférer = RTT générés (baseRTT)
         rtt:  jourEntierInferieur(parseFloat(window._lastBaseRTT) || 0),
         // "repos compensateurs..." du PDF = CRN-1 épargnables
         rc:   jourEntierInferieur(parseFloat(window._lastCrn1Epargnables) || 0),
