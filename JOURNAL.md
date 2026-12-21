@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## v1.5 — 21/12/2026
+
+- **Jours entiers dans le PDF.** Le CET n'accepte que des journées complètes, selon le guide CET du ministère de l'Intérieur, et le script du PDF refuse un total JE à virgule.
+  - **CA et CA HP :** le total des CA épargnables est arrondi au jour entier inférieur, puis réparti : CA reçoit jusqu'à 7 jours, CA HP le reste (2 au plus).
+  - **RTT :** les RTT générés sont arrondis au jour entier inférieur. La journée de solidarité n'est toujours pas retirée.
+  - **RC :** les CRN-1 épargnables sont arrondis au jour entier inférieur.
+  - **CETH et CETP :** ils sont arrondis aussi au jour entier inférieur.
+  - **Méthode d'arrondi :** on gomme d'abord les erreurs de calcul des nombres à virgule, à un millionième près, puis on prend la partie entière. Ainsi, 19,0 donne bien 19 et jamais 18, et 6,96 donne 6.
+  - **Cases calculées :** elles sont recalculées à partir de ces valeurs entières, avec les mêmes formules. JE est toujours entier.
+  - **Contrôle « CET pérenne / formulaire » :** il porte sur la valeur entière écrite dans le PDF.
+- **Phrase discrète sous le bouton « Préremplir le PDF CET »**, qui explique l'arrondi.
+- **Aucun changement à l'écran,** qui garde les décimales pour information.
+
 ## v1.4 — 20/12/2026
 
 - **Une couleur de fond par colonne :**
